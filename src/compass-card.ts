@@ -16,7 +16,7 @@ import { renderHeader, renderIndicatorText, renderValueText, showHeader } from '
 import { CONFIG_DEFAULTS } from './defaults.js';
 import { debugLog } from './utils/debug.js';
 import handleClick from './utils/handleClick.js';
-import { HassEntities } from 'home-assistant-js-websocket';
+import { HassEntityStates } from 'home-assistant-js-websocket';
 import { mdiCompass } from '@mdi/js';
 import style from './style.js';
 
@@ -72,7 +72,7 @@ export class CompassCard extends LitElement {
   @state() protected compass!: CCCompass;
   private lastKnownDirections = new Map<string, CCDirectionInfo>();
   @state() protected indicatorSensors!: CCIndicatorSensor[];
-  @state() protected entities: HassEntities = {};
+  @state() protected entities: HassEntityStates = {};
   @state() protected valueSensors!: CCValueSensor[];
   @state() protected iconsLoaded = NO_ELEMENTS;
   @property({ attribute: false }) protected svgScale!: number;
@@ -170,7 +170,7 @@ export class CompassCard extends LitElement {
       return;
     }
     const stringEntities = findValues(this._config, hass.states, getBoolean(this._config.debug, false));
-    const entities: HassEntities = {};
+    const entities: HassEntityStates = {};
     stringEntities.forEach((stringEntity) => {
       if (hass.states[stringEntity]) {
         entities[stringEntity] = hass.states[stringEntity];

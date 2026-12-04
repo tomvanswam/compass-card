@@ -1,7 +1,7 @@
 import { CCDirectionInfo, CCEntity, CCValue } from '../cardTypes.js';
 import { COMPASS_ABBREVIATIONS, COMPASS_POINTS, DEGREES_MAX, DEGREES_MIN, DEGREES_ONE, DEGREES_PER_ABBREVIATION, INDEX_ELEMENT_0, UNAVAILABLE, UNKNOWN_STATES } from '../const.js';
 import { isNumeric, resolveAttrPath } from '../utils/objectHelpers.js';
-import { HassEntities } from 'home-assistant-js-websocket';
+import { HassEntityStates } from 'home-assistant-js-websocket';
 import { localize } from '../localize/localize.js';
 
 // Reading sensor values and turning them into a compass direction
@@ -28,7 +28,7 @@ export function getCompassAbbreviation(degrees: number, language: string | undef
 }
 
 // The (formatted) value of a sensor or of one of its attributes (sensor 'domain.object.attribute.path')
-export function getValue(entity: CCEntity, entities: HassEntities, raw = false): CCValue {
+export function getValue(entity: CCEntity, entities: HassEntityStates, raw = false): CCValue {
   // numbers get the configured decimals (unless raw); text is shown as it is, other attribute types as JSON
   const format = (value: unknown): string => {
     if (isNumeric(value)) return raw ? String(value) : Number(value).toFixed(entity.decimals);
