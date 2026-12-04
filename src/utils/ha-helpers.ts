@@ -1,11 +1,11 @@
 /* eslint-disable no-unused-vars */
-import { HassEntities } from 'home-assistant-js-websocket';
+import { HassEntityStates } from 'home-assistant-js-websocket';
 
 export interface HomeAssistant {
     auth: unknown;
     connection: unknown;
     connected: boolean;
-    states: HassEntities;
+    states: HassEntityStates;
     services: unknown;
     config: unknown;
     themes: unknown;

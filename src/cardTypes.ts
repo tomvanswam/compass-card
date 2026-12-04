@@ -1,7 +1,7 @@
-import { HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityState } from 'home-assistant-js-websocket';
 
 export interface CCEntity {
-  entity: HassEntity;
+  entity: HassEntityState;
   sensor: string;
   is_attribute: boolean;
   units: string;
@@ -98,7 +98,7 @@ export interface CCDirectionInfo {
 }
 
 export interface CCSensorAttrib {
-  entity: HassEntity;
+  entity: HassEntityState;
   sensor: string;
   attribute: string;
   units: string;

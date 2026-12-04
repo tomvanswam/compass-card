@@ -3,7 +3,7 @@ import { ARROW_ART, DEFAULT_DECIMALS, DEFAULT_INDICATOR_RADIUS, DEFAULT_START_SI
 import { CCColors, CCCompass, CCDynamicStyle, CCHeader, CCIndicatorSensor, CCSensorAttrib, CCStyleBand, CCValueSensor } from '../cardTypes.js';
 import { CCDynamicStyleConfig, CCEntityConfig, CCIndicatorSensorConfig, CCStyleBandConfig, CCValueSensorConfig, CompassCardConfig } from '../editor/editorTypes.js';
 import { debugLog, debugWarn } from './debug.js';
-import { HassEntities, HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityState, HassEntityStates } from 'home-assistant-js-websocket';
 
 export function getBoolean(value: boolean | number | string | undefined, defValue: boolean): boolean {
   if (value === undefined) {
@@ -16,7 +16,7 @@ export function getBoolean(value: boolean | number | string | undefined, defValu
  * Source of a dynamic style's value: 1. its own configured entity, 2. ownSensor (the indicator or value sensor the style
  * belongs to), otherwise 3. the first value sensor and 4. the first indicator sensor (header and compass styles).
  */
-function sensorAttribFrom(source: CCEntityConfig, entities: HassEntities): CCSensorAttrib {
+function sensorAttribFrom(source: CCEntityConfig, entities: HassEntityStates): CCSensorAttrib {
   return {
     attribute: source.attribute || '',
     decimals: source.decimals ?? DEFAULT_DECIMALS,
@@ -26,7 +26,7 @@ function sensorAttribFrom(source: CCEntityConfig, entities: HassEntities): CCSen
   };
 }
 
-function getSensorAttrib(config: CompassCardConfig, dynStyle: CCDynamicStyleConfig | undefined, entities: HassEntities, ownSensor?: CCEntityConfig): CCSensorAttrib {
+function getSensorAttrib(config: CompassCardConfig, dynStyle: CCDynamicStyleConfig | undefined, entities: HassEntityStates, ownSensor?: CCEntityConfig): CCSensorAttrib {
   if (dynStyle?.sensor) {
     return { ...sensorAttribFrom({ attribute: dynStyle.attribute, sensor: dynStyle.sensor }, entities), decimals: 0, units: '' };
   }
@@ -95,7 +95,7 @@ interface StyleStart {
  * Inflates a dynamic_style for an element. ownSensor is the indicator or value sensor the element belongs to;
  * without it the style falls back to the card's main sensor (see getSensorAttrib).
  */
-function getDynamicStyle(dynamicStyle: CCDynamicStyleConfig | undefined, config: CompassCardConfig, entities: HassEntities, start: StyleStart, ownSensor?: CCEntityConfig): CCDynamicStyle {
+function getDynamicStyle(dynamicStyle: CCDynamicStyleConfig | undefined, config: CompassCardConfig, entities: HassEntityStates, start: StyleStart, ownSensor?: CCEntityConfig): CCDynamicStyle {
   const { color, show } = start;
   const { background_image: backgroundImage = '', image = '', opacity = OPACITY_VISIBLE, radius = DEFAULT_INDICATOR_RADIUS, size = DEFAULT_START_SIZE } = start;
   const sensorAttributes = getSensorAttrib(config, dynamicStyle, entities, ownSensor);
@@ -124,7 +124,7 @@ function getDynamicStyle(dynamicStyle: CCDynamicStyleConfig | undefined, config:
 }
 
 
-export function getHeader(config: CompassCardConfig, colors: CCColors, indicatorEntity: HassEntity, entities: HassEntities): CCHeader {
+export function getHeader(config: CompassCardConfig, colors: CCColors, indicatorEntity: HassEntityState, entities: HassEntityStates): CCHeader {
   const titleColor = config.header?.title?.color || colors.secondaryText;
   const titleShow = getBoolean(config.header?.title?.show, headerTitleShowDefault(config.header?.title?.value));
   const iconColor = config.header?.icon?.color || colors.stateIcon;
@@ -147,7 +147,7 @@ export function getHeader(config: CompassCardConfig, colors: CCColors, indicator
   return header;
 }
 
-export function getCompass(config: CompassCardConfig, colors: CCColors, entities: HassEntities): CCCompass {
+export function getCompass(config: CompassCardConfig, colors: CCColors, entities: HassEntityStates): CCCompass {
   const circleColor = config.compass?.circle?.color || colors.primary;
   const circleShow = getBoolean(config.compass?.circle?.show, CONFIG_DEFAULTS.compass.circle.show);
   const northColor = config.compass?.north?.color || colors.primary;
@@ -209,7 +209,7 @@ export function getCompass(config: CompassCardConfig, colors: CCColors, entities
   return compass;
 }
 
-function getIndicatorSensor(config: CompassCardConfig, colors: CCColors, indicatorSensor: CCIndicatorSensorConfig, validIndex: number, entities: HassEntities): CCIndicatorSensor {
+function getIndicatorSensor(config: CompassCardConfig, colors: CCColors, indicatorSensor: CCIndicatorSensorConfig, validIndex: number, entities: HassEntityStates): CCIndicatorSensor {
   const sens = indicatorSensor.sensor || '';
   const attrib = indicatorSensor.attribute || '';
   const indColor = indicatorSensor.indicator?.color || colors.accent;
@@ -262,7 +262,7 @@ function getIndicatorSensor(config: CompassCardConfig, colors: CCColors, indicat
   return sensor;
 }
 
-export function getIndicatorSensors(config: CompassCardConfig, colors: CCColors, entities: HassEntities): CCIndicatorSensor[] {
+export function getIndicatorSensors(config: CompassCardConfig, colors: CCColors, entities: HassEntityStates): CCIndicatorSensor[] {
   const sensors: CCIndicatorSensor[] = [];
   config.indicator_sensors.forEach((indicatorSensor) => {
     if (indicatorSensor.sensor && entities[indicatorSensor.sensor]) {
@@ -272,7 +272,7 @@ export function getIndicatorSensors(config: CompassCardConfig, colors: CCColors,
   return sensors;
 }
 
-function getValueSensor(config: CompassCardConfig, colors: CCColors, valueSensor: CCValueSensorConfig, entities: HassEntities): CCValueSensor {
+function getValueSensor(config: CompassCardConfig, colors: CCColors, valueSensor: CCValueSensorConfig, entities: HassEntityStates): CCValueSensor {
   const sens = valueSensor.sensor || '';
   const attrib = valueSensor.attribute || '';
   const valueColor = valueSensor.state_value?.color || colors.primaryText;
@@ -299,7 +299,7 @@ function getValueSensor(config: CompassCardConfig, colors: CCColors, valueSensor
   return sensor;
 }
 
-export function getValueSensors(config: CompassCardConfig, colors: CCColors, entities: HassEntities): CCValueSensor[] {
+export function getValueSensors(config: CompassCardConfig, colors: CCColors, entities: HassEntityStates): CCValueSensor[] {
   const sensors: CCValueSensor[] = [];
   if (config.value_sensors && config.value_sensors.length > NO_ELEMENTS) {
     config.value_sensors.forEach((valueSensor) => {
@@ -332,7 +332,7 @@ export function resolveAttrPath(obj: unknown, path: string): unknown {
 }
 
 // Entity ids of all sensor (and sensor + attribute) options in a (part of the) configuration that exist in Home Assistant
-export function findValues(obj: object, entities: HassEntities, debug: boolean, root = ''): string[] {
+export function findValues(obj: object, entities: HassEntityStates, debug: boolean, root = ''): string[] {
   const active = [obj as Record<string, unknown>];
   let found: string[] = [];
   for (let currentElement = 0; currentElement < active.length; currentElement++) {

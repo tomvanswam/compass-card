@@ -1,10 +1,10 @@
-import { HassEntities, HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityState, HassEntityStates } from 'home-assistant-js-websocket';
 import { CCColors } from '../cardTypes';
 import { CompassCardConfig } from '../editor/editorTypes';
 
 // Shared test data: a few entities like the ones in the dev Home Assistant and the card's default colors
 
-function entity(entityId: string, state: string, attributes: Record<string, unknown> = {}): HassEntity {
+function entity(entityId: string, state: string, attributes: Record<string, unknown> = {}): HassEntityState {
   return {
     attributes,
     context: { id: '', parent_id: null, user_id: null },
@@ -15,7 +15,7 @@ function entity(entityId: string, state: string, attributes: Record<string, unkn
   };
 }
 
-export const ENTITIES: HassEntities = {
+export const ENTITIES: HassEntityStates = {
   'input_number.wind_direction_1': entity('input_number.wind_direction_1', '90', { unit_of_measurement: '°' }),
   'input_number.wind_direction_2': entity('input_number.wind_direction_2', '180', { unit_of_measurement: '°' }),
   'input_number.wind_speed': entity('input_number.wind_speed', '11', { unit_of_measurement: 'm/s' }),

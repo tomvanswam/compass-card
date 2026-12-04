@@ -2,15 +2,15 @@ import { activeColor, isVisible } from './activeStyle.js';
 import { CCDirectionInfo, CCHeader, CCIndicatorSensor, CCValueSensor } from '../cardTypes.js';
 import { html, TemplateResult } from 'lit';
 import { getValue } from './direction.js';
-import { HassEntities } from 'home-assistant-js-websocket';
+import { HassEntityStates } from 'home-assistant-js-websocket';
 
 // The card's texts: the header and the value lines of indicator and value sensors
 
-export function showHeader(header: CCHeader, entities: HassEntities): boolean {
+export function showHeader(header: CCHeader, entities: HassEntityStates): boolean {
   return isVisible(header.title, entities) || isVisible(header.icon, entities);
 }
 
-export function renderHeader(header: CCHeader, entities: HassEntities): TemplateResult {
+export function renderHeader(header: CCHeader, entities: HassEntityStates): TemplateResult {
   return html`
       <div class="header">
         <div class="name" style="--compass-card-header-title-color: ${activeColor(header.title, entities)};">
@@ -24,7 +24,7 @@ export function renderHeader(header: CCHeader, entities: HassEntities): Template
 }
 
 // Line of an indicator sensor: abbreviation, degrees and units. direction is undefined while it is hidden (unknown)
-export function renderIndicatorText(indicator: CCIndicatorSensor, direction: CCDirectionInfo | undefined, entities: HassEntities): TemplateResult {
+export function renderIndicatorText(indicator: CCIndicatorSensor, direction: CCDirectionInfo | undefined, entities: HassEntityStates): TemplateResult {
   return html`
             ${isVisible(indicator.state_abbreviation, entities)
               ? html`<span class="abbr" style="--compass-card-indicator-abbr-color: ${activeColor(indicator.state_abbreviation, entities)};">${direction?.abbreviation ?? ''}</span>`
@@ -39,7 +39,7 @@ export function renderIndicatorText(indicator: CCIndicatorSensor, direction: CCD
 }
 
 // Line of a value sensor: value and units
-export function renderValueText(value: CCValueSensor, entities: HassEntities): TemplateResult {
+export function renderValueText(value: CCValueSensor, entities: HassEntityStates): TemplateResult {
   return html`
             <span class="value" style="--compass-card-value-value-color: ${activeColor(value.state_value, entities)};">${getValue(value, entities).value}</span>
             <span class="measurement" style="--compass-card-value-units-color: ${activeColor(value.state_units, entities)};">${isVisible(value.state_units, entities) ? value.units : ''}</span>
