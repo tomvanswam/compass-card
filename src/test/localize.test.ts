@@ -40,6 +40,7 @@ describe('language of the user', () => {
 
   it('maps Home Assistant language codes to the translations', () => {
     expect(resolveLanguage('nl')).toBe('nl');
+    expect(resolveLanguage('ar')).toBe('ar');
     expect(resolveLanguage('pt-BR')).toBe('pt');
     expect(resolveLanguage('cs')).toBe('cz');
     expect(resolveLanguage('nb')).toBe('no');
