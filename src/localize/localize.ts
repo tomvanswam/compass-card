@@ -1,3 +1,4 @@
+import * as ar from './languages/ar.json' with { type: 'json' };
 import * as bg from './languages/bg.json' with { type: 'json' };
 import * as ca from './languages/ca.json' with { type: 'json' };
 import * as cz from './languages/cz.json' with { type: 'json' };
@@ -24,6 +25,7 @@ import * as uk from './languages/uk.json' with { type: 'json' };
 
 // Translation tables per language (the json modules)
 export const languages: Record<string, Record<string, unknown>> = {
+  ar: ar,
   bg: bg,
   ca: ca,
   cz: cz,
