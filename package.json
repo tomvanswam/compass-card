@@ -33,7 +33,7 @@
     "@typescript-eslint/eslint-plugin": "^8.59.1",
     "@typescript-eslint/parser": "^8.76.0",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "jiti": "^2.7.0",
     "jsdom": "^29.1.1",
     "rollup": "^4.71.0",
