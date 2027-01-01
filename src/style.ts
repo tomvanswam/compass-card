@@ -91,6 +91,8 @@ const style: CSSResult = css`
     transform-box: fill-box;
     transform-origin: center center;
     aspect-ratio: 1;
+    /* the letter positions assume left-to-right; in a right-to-left Home Assistant (ar, he, fa) W would end up outside the circle */
+    direction: ltr;
   }
   .compass-svg .compass-background {
     opacity: var(--compass-card-svg-image-opacity);
